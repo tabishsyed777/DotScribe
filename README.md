@@ -38,3 +38,17 @@ python3 -m unittest discover -v
 ```
 
 The [decoder tests](test_app.py) exercise clean inputs, ties and rejection. The [quality tests](test_quality.py) cover all six single-dot flips in a controlled case and a 4,096-word vocabulary. The CLI accepts one JSON request up to 64 KiB. Invalid input produces a JSON error on standard error and exit code 2.
+
+---
+
+## Architecture & Repository Map
+
+```mermaid
+flowchart TD
+    root["DotScribe"]
+    root --> n0["app.py: Application entrypoint"]
+    root --> n1["example.json: Structured JSON data / confi"]
+    root --> n2["test_app.py: Automated test module"]
+    root --> n3["test_quality.py: Automated test module"]
+    root --> tests["Tests & Verification"]
+```
