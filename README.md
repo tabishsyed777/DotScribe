@@ -1,6 +1,22 @@
 # DotScribe
 
+**[Open the interactive demo ↗](https://tabishsyed777.github.io/DotScribe/)** · [Founder](https://tabishsyed777.github.io/DotScribe/#founder) · Python 3.12–3.13 and a browser demo
+
 Decode a sequence of six-dot Braille cells against a vocabulary you supply. DotScribe returns a word when it has a unique closest match within one flipped dot across the entire word. When it cannot choose confidently under that rule, it shows the nearest candidates.
+
+[![DotScribe interactive website preview](preview.jpg)](https://tabishsyed777.github.io/DotScribe/)
+
+## Try it in a minute
+
+Toggle **dot 6 in the first cell** to turn the one-dot correction into an exact match for `ab`. Then enter `aa, bb` as the vocabulary to see a tie. The browser accepts two-letter examples. The CLI below supports longer words.
+
+## Run the website locally
+
+From the repository root, run the command below and open [localhost:8000](http://localhost:8000/). The demo runs in the browser without accounts, API keys or a build step.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
 
 ## Decode the sample
 
@@ -39,16 +55,10 @@ python3 -m unittest discover -v
 
 The [decoder tests](test_app.py) exercise clean inputs, ties and rejection. The [quality tests](test_quality.py) cover all six single-dot flips in a controlled case and a 4,096-word vocabulary. The CLI accepts one JSON request up to 64 KiB. Invalid input produces a JSON error on standard error and exit code 2.
 
----
+## Website files and publishing
 
-## Architecture & Repository Map
+The example starts from [example.json](example.json) and uses the dot table in [app.py](app.py). The browser demo is a teaching aid for a limited alphabet. [docs/index.html](docs/index.html) contains the page, [demo.js](docs/demo.js) runs the example and [style.css](docs/style.css) defines its layout. The founder portrait is stored locally in [founder.jpg](docs/founder.jpg).
 
-```mermaid
-flowchart TD
-    root["DotScribe"]
-    root --> n0["app.py: Application entrypoint"]
-    root --> n1["example.json: Structured JSON data / confi"]
-    root --> n2["test_app.py: Automated test module"]
-    root --> n3["test_quality.py: Automated test module"]
-    root --> tests["Tests & Verification"]
-```
+GitHub Pages serves `main` from `/docs`. When changing the sample data, update the embedded demo and compare its output with the Python example before publishing.
+
+**Tabish Syed** · AI Agent Architect · [LinkedIn](https://www.linkedin.com/in/tabish-syed-52970325b/) · [Email](mailto:tabishsyed05@gmail.com)
