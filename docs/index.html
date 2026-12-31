@@ -3,37 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DotScribe · Six-dot Braille  /  Interactive decoder</title>
-<meta name="description" content="Try a two-letter Braille puzzle. Raise or lower any dot and see how the decoder picks a match, handles a tie or leaves the word unresolved.">
+<title>DotScribe · Six-Dot Braille Nearest-Codeword Decoder</title>
+<meta name="description" content="Decode six-dot Braille cells against any vocabulary using Hamming distance. Toggle raised dots, explore variable-length words, inspect ties, and browse the complete A–Z Braille alphabet.">
 <link rel="canonical" href="https://tabishsyed777.github.io/DotScribe/">
 <link rel="stylesheet" href="style.css">
 <script defer src="demo.js"></script>
 </head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M15 11h1M24 11h1M15 20h1M15 29h1M24 29h1" fill="none" stroke="var(--on)" stroke-width="4" stroke-linecap="round"/></svg>DotScribe</div>
-<nav><a href="#guide">How it works</a><a href="#founder">Founder</a><a href="https://github.com/tabishsyed777/DotScribe">GitHub ↗</a></nav></header>
-<main>
-<section class="hero">
-<div><div class="label">Six-dot Braille  /  Interactive decoder</div><h1>One dot can change <em>a word.</em></h1><p class="lead">Try a two-letter Braille puzzle. Raise or lower any dot and see how the decoder picks a match, handles a tie or leaves the word unresolved.</p>
-<a class="action" href="#demo">Try the decoder ↓</a></div>
-<div class="panel" id="demo"><div class="row"><span class="label">Edit two cells</span><button id="reset">Reset example</button></div>
-<div id="cells"></div><label for="words">Two-letter vocabulary</label>
-<input id="words" value="ab, ba, zz" maxlength="180" spellcheck="false" autocomplete="off">
-<div class="result" role="status" id="match"></div></div>
-</section>
-<section id="guide" class="guide" aria-label="How it works"><article><div class="label">01 / Explore</div><h2>Read by column</h2><p>Dots 1, 2 and 3 run down the left. Dots 4, 5 and 6 run down the right. Filled circles represent raised dots.</p></article>
-<article><div class="label">02 / Compare</div><h2>Count flipped dots</h2><p>The decoder adds up every difference across both cells. The smallest total wins only if a single candidate is closest.</p></article>
-<article><div class="label">03 / Interpret</div><h2>Know when to stop</h2><p>More than one difference or a tie leaves the word unresolved. This sample covers two lowercase letters in uncontracted English Braille.</p></article>
-</section>
-<section id="founder" aria-labelledby="founder-name">
-<img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
-<div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
-AI Agent Architect<br>Founder of DotScribe<br>
-<a class="mail" href="mailto:tabishsyed05@gmail.com?subject=DotScribe%20enquiry">Get in touch ↗</a></div>
-<address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
-<a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
-<a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
-</address></section>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="DotScribe home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path d="M15 11h1M24 11h1M15 20h1M15 29h1M24 29h1" fill="none" stroke="var(--on)" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>DotScribe</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#workbench">Decoder</a>
+      <a href="#alphabet">A–Z Reference</a>
+      <a href="#how">How it works</a>
+      <a href="#cli">CLI &amp; Schema</a>
+      <a href="#founder">Founder</a>
+      <a class="nav-cta" href="https://github.com/tabishsyed777/DotScribe">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="container">
+  <section class="hero">
+    <div>
+      <div class="label">Accessibility · Six-Dot Braille · Python 3.12–3.13</div>
+      <h1>One dot can change <em>a word.</em></h1>
+      <p class="lead">DotScribe decodes sequences of six-dot Braille cells against a supplied vocabulary using exact Hamming distance. It accepts a match only when one candidate is uniquely closest within one flipped dot — otherwise it surfaces every tie.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#workbench">Open decoder ↓</a>
+        <a class="btn" href="#alphabet">Browse A–Z Braille</a>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi"><b>1–64</b><small>Cells per word (CLI)</small></div>
+        <div class="kpi"><b>4,096</b><small>Max vocabulary size</small></div>
+        <div class="kpi"><b>≤ 1 dot</b><small>Strict acceptance margin</small></div>
+        <div class="kpi"><b>0 deps</b><small>Offline Python stdlib</small></div>
+      </div>
+    </div>
+    <figure class="media-card">
+      <img src="images/hero-illustration.jpg" width="1280" height="720" alt="Three isometric tactile white Braille cells with raised violet dots and one ringed amber dot showing a single-bit error correction">
+      <figcaption><span>Hamming distance decoding across 6-dot cells</span><span class="pill">Uncontracted a–z</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- Interactive Decoder Workbench -->
+  <section id="workbench" class="section" aria-labelledby="workbench-title">
+    <div class="section-head">
+      <div>
+        <div class="label">01 / Interactive Decoder</div>
+        <h2 id="workbench-title">Toggle dots, scale word length &amp; inspect distances</h2>
+        <p>Click any dot to raise or lower it (column 1: dots 1–3, column 2: dots 4–6). Add or remove cells to test longer words against your vocabulary in real time.</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm" id="addCell">+ Add cell</button>
+        <button type="button" class="btn btn-sm" id="removeCell">− Remove cell</button>
+        <button type="button" class="btn btn-sm" id="resetBtn">Reset example</button>
+      </div>
+    </div>
+
+    <div class="workbench-grid">
+      <div class="panel">
+        <div class="btn-row" aria-label="Preset puzzles" style="margin-bottom:8px">
+          <span style="font-size:12.5px;color:var(--muted)">Load preset:</span>
+          <button type="button" class="btn btn-sm" data-preset="ab">Sample: ab (1 flip)</button>
+          <button type="button" class="btn btn-sm" data-preset="tie">Tie: aa vs bb</button>
+          <button type="button" class="btn btn-sm" data-preset="cat">3-letter: cat</button>
+          <button type="button" class="btn btn-sm" data-preset="help">4-letter: help</button>
+        </div>
+
+        <div class="cells-wrap" id="cells"></div>
+
+        <label for="wordsInput" style="font-size:13px;font-weight:650;color:var(--fg)">Candidate vocabulary (comma or space separated, lowercase a–z)</label>
+        <input id="wordsInput" class="vocab-input" value="ab, ba, zz" spellcheck="false" autocomplete="off">
+
+        <div class="result-box" id="resultBox" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="panel">
+        <div class="label">Candidate ranking</div>
+        <h3 style="margin:6px 0 12px">Exact Hamming distance breakdown</h3>
+        <div class="table-wrap">
+          <table aria-label="Candidate word distance ranking">
+            <thead>
+              <tr><th>Word</th><th>Distance</th><th>Status</th></tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:18px">
+          <div class="label">Equivalent CLI JSON response</div>
+          <pre id="jsonOutput" style="margin:8px 0 0;background:var(--paper-2);border:1px solid var(--edge);border-radius:12px;padding:12px;font-size:12.5px;overflow-x:auto;color:var(--fg)"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- A-Z Reference Grid -->
+  <section id="alphabet" class="section" aria-labelledby="alpha-title">
+    <div class="section-head">
+      <div>
+        <div class="label">02 / Six-Dot Reference</div>
+        <h2 id="alpha-title">Complete lowercase English Braille alphabet</h2>
+        <p>Click any letter card below to append its exact six-dot cell to the decoder (or replace the last cell if already at 6 cells).</p>
+      </div>
+    </div>
+    <div class="alpha-grid" id="alphaGrid"></div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how" class="section" aria-labelledby="how-title">
+    <div class="section-head">
+      <div>
+        <div class="label">03 / Algorithm &amp; Guarantees</div>
+        <h2 id="how-title">How DotScribe scores and accepts matches</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      <article class="card">
+        <span class="pill">Step 01</span>
+        <h3>6-bit cell encoding</h3>
+        <p>Each cell is represented as a 6-character binary string ordered dots 1 through 6. A <code>1</code> marks a raised dot; bitmasks map directly to Python integers for fast XOR comparisons.</p>
+      </article>
+      <article class="card">
+        <span class="pill">Step 02</span>
+        <h3>Total Hamming distance</h3>
+        <p>For every deduplicated vocabulary word of the same length, DotScribe sums <code>(cell ^ mask[ch]).bit_count()</code> across all positions to count total flipped dots.</p>
+      </article>
+      <article class="card">
+        <span class="pill">Step 03</span>
+        <h3>Fail-closed decision rule</h3>
+        <p>A match is accepted only if <strong>exactly one</strong> word achieves the minimum distance and that distance is <code>0</code> or <code>1</code>. Ties and larger errors return <code>word: null</code> with all nearest candidates.</p>
+      </article>
+    </div>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead>
+          <tr><th>Output pattern</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>word: "ab", distance: 0|1</code></td><td>Exactly one closest candidate qualified within one flipped dot.</td></tr>
+          <tr><td><code>word: null, distance: N</code></td><td>Multiple candidates tied at distance N, or closest match exceeded 1 flipped dot.</td></tr>
+          <tr><td><code>word: null, distance: null</code></td><td>Vocabulary contained no words matching the length of the input cell sequence.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CLI & Schema -->
+  <section id="cli" class="section" aria-labelledby="cli-title">
+    <div class="section-head">
+      <div>
+        <div class="label">04 / CLI &amp; Schema</div>
+        <h2 id="cli-title">Run locally with Python 3.12–3.13</h2>
+        <p>The CLI accepts one JSON payload up to 64 KiB on stdin and validates every cell and word strictly. Invalid requests emit a JSON error to stderr with exit code <code>2</code>.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="code-card">
+        <div class="code-head"><span>Quick start commands</span><button type="button" class="copy-btn" data-copy="ds-cmd">Copy</button></div>
+        <pre id="ds-cmd">python3 app.py &lt; example.json
+python3 -m unittest discover -v</pre>
+      </div>
+      <div class="code-card">
+        <div class="code-head"><span>Input JSON schema</span><button type="button" class="copy-btn" data-copy="ds-schema">Copy</button></div>
+        <pre id="ds-schema">{
+  "cells": ["100001", "110000"],
+  "words": ["ab", "ba", "zz"]
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="section-head"><div><div class="label">05 / Scope &amp; FAQ</div><h2 id="faq-title">Boundaries of the decoder</h2></div></div>
+    <div class="faq">
+      <details><summary>Does DotScribe perform OCR or camera cell segmentation?</summary><p>No. Input begins with segmented, six-bit uncontracted lowercase English Braille cells. Image capture, skew correction, dot detection, and contracted (Grade 2) Braille are outside the decoder’s scope.</p></details>
+      <details><summary>Are duplicate entries in the vocabulary treated as ties?</summary><p>No. DotScribe deduplicates <code>words</code> before ranking, so listing the same word twice counts as one candidate.</p></details>
+      <details><summary>What tests verify the decoder?</summary><p><code>test_app.py</code> covers clean inputs, ties, and strict validation errors; <code>test_quality.py</code> tests all six single-dot flips and scaling to a 4,096-word vocabulary.</p></details>
+    </div>
+  </section>
+
+  <section id="founder" aria-labelledby="founder-name">
+    <img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
+    <div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
+    AI Agent Architect<br>Founder of DotScribe<br>
+    <a class="mail" href="mailto:tabishsyed05@gmail.com?subject=DotScribe%20enquiry">Get in touch ↗</a></div>
+    <address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
+    <a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
+    <a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
+    </address>
+  </section>
 </main>
-<footer><span>DotScribe · Tabish Syed</span><a href="https://github.com/tabishsyed777/DotScribe#readme">Documentation ↗</a></footer>
-</body></html>
+<footer class="site-footer">
+  <div class="container">
+    <span>DotScribe · Tabish Syed</span>
+    <a href="https://github.com/tabishsyed777/DotScribe#readme">Documentation ↗</a>
+  </div>
+</footer>
+</body>
+</html>
